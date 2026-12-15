@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>공방 1250 — 먼저 한번 빚어 보세요 (예시 홈페이지)</title>
+<meta name="description" content="화면에서 그릇을 빚고, 가마에서 구워지는 걸 보고, 그 모양 그대로 물레 수업을 예약하는 도자 공방 예시 홈페이지.">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<div id="stage"><canvas id="fx"></canvas><div id="low" hidden></div><div id="room" aria-hidden="true"><canvas id="kilnbg" aria-hidden="true"></canvas><canvas id="kfire" aria-hidden="true"></canvas></div><canvas id="sparks"></canvas><div class="flash"></div><div class="heat" id="heat"></div></div>
+<div class="plate-shadow" id="plateShadow" aria-hidden="true"></div>
+<div id="veil" aria-hidden="true"></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<canvas id="hand" aria-hidden="true"></canvas>
+
+<header id="top">
+  <a class="mark" href="#hero">공방<i>1250</i></a>
+  <span class="sample">예시</span>
+  <nav id="siteNav" aria-label="구역 이동"><a href="#kiln">굽는 과정</a><a href="#old">참고하는 옛 그릇</a><a href="#price">수업·가격</a></nav>
+  <button class="shelfbtn" id="openShelf" aria-haspopup="dialog">내 선반<b id="shelfN">0</b></button>
+  <a class="book" href="#reserve">수업 예약</a>
+  <button class="menubtn" id="menuBtn" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="메뉴 열기"><i></i><i></i><i></i></button>
+</header>
+
+<noscript><p>이 페이지의 물레와 가마는 자바스크립트가 필요합니다. 수업 문의 010-0000-0000 (예시 번호)</p></noscript>
+
+<main>
+<section class="hero" id="hero" aria-label="물레 체험">
+  <div class="hero-copy">
+    <h1 id="h1"><span>먼저 한번</span><br><span class="l2">빚어 보세요</span></h1>
+    <p id="lead">돌아가는 흙의 <b>옆면에 손을 대고 밀거나 당기면</b> 모양이 바뀝니다.<span class="long"> 공방 물레도 똑같아요. 진짜 흙이 조금 더 말을 안 들을 뿐입니다.</span></p>
+  </div>
+  <div class="stage" id="heroStage">
+    <div class="guide"></div>
+    <button class="viewbtn" id="viewBtn" type="button" aria-pressed="false">위에서 보기</button>
+    <div class="hint" id="hint">옆면에 손을 대고 좌우로 · 위쪽 끝은 위아래로</div>
+  </div>
+  <div class="bench">
+    <div class="dims" aria-live="off">
+      <div>높이<b><span id="dH">0</span><small>cm</small></b></div>
+      <div>가장 넓은 곳<b><span id="dD">0</span><small>cm</small></b></div>
+      <div>담기는 물<b><span id="dV">0</span><small>mL</small></b></div>
+      <div>흙<b><span id="dW">0</span><small>kg</small></b></div>
+    </div>
+    <div class="tools">
+      <button data-shape="moon" aria-pressed="true">달항아리</button>
+      <button data-shape="bottle" aria-pressed="false">병</button>
+      <button data-shape="bowl" aria-pressed="false">사발</button>
+      <button id="taller" aria-label="더 높게">↑</button>
+      <button id="shorter" aria-label="더 낮게">↓</button>
+      <button id="wider" aria-label="더 넓게">↔</button>
+      <button id="narrower" aria-label="더 좁게">→←</button>
+      <i class="brk"></i>
+      <button id="reset">처음 모양</button>
+      <button id="save" data-save>저장</button>
+      <a class="go" href="#reserve"><span class="long">이 모양으로 </span>수업 예약</a>
+    </div>
+  </div>
+</section>
+
+<section class="kiln" id="kiln" aria-label="굽는 과정">
+  <div class="pin">
+    <canvas id="embers" aria-hidden="true"></canvas>
+    <div class="kiln-head">
+      <button class="again" data-again><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.6-3.7M3 2.5v3h3"/></svg>다시 빚기</button><button class="firestop" id="firestop" type="button" aria-pressed="false">불빛 멈춤</button></div>
+    <div class="ktext" id="ktext">
+      <p class="klabel"><span id="kLabel"></span><span id="degNote">작업실 온도</span></p>
+      <div class="temp"><b><span id="deg">20</span><sup>℃</sup></b></div>
+      <p class="shrink"><span class="vH"></span> → <span class="vH2"></span><small>cm</small></p>
+      <div class="steps">
+        <div class="step"><h3>아직은 흙입니다</h3><p>손가락으로 누르면 자국이 남아요. 지금 높이는 <b class="vH"></b>cm.</p></div>
+        <div class="step"><h3>1~2주 말립니다</h3><p>서두르면 금이 갑니다. 첫날 만든 그릇은 그날 못 가져가요.</p></div>
+        <div class="step"><h3>초벌, 첫 불</h3><p>이제 물에 넣어도 풀리지 않습니다. 하지만 아직 물이 샙니다.</p></div>
+        <div class="step"><h3>유약을 입힙니다</h3><p>뿌옇고 거칠어 보여도 괜찮아요. 바닥 유약은 닦아냅니다.</p></div>
+        <div class="step"><h3>재벌, 유약이 녹는 불</h3><p>유약이 녹아 유리가 되고 흙이 줄어듭니다. 점선이 처음 크기예요.</p></div>
+        <div class="step"><h3>굽는 동안 13% 줄었습니다</h3><p>하루 넘게 식힌 뒤 문을 엽니다. 아래에서 유약을 바꿔 보세요.</p></div>
+      </div>
+    </div>
+    <div class="stage" id="kilnStage"></div>
+    <div class="glazes" id="glazes" role="group" aria-label="유약 고르기">
+      <button data-g="0" aria-pressed="true" style="--c:#e4e5dc"><i></i>백자</button>
+      <button data-g="1" aria-pressed="false" style="--c:#86a790"><i></i>청자</button>
+      <button data-g="2" aria-pressed="false" style="--c:#241a17"><i></i>흑유</button>
+      <button data-g="3" aria-pressed="false" style="--c:radial-gradient(circle,#2743a6 0 28%,#e4e5dc 32%)"><i></i>청화</button>
+    </div>
+    <div class="rail" id="rail"><i></i><span style="left:0">성형</span><span style="left:20%">건조</span><span style="left:40%">초벌</span><span style="left:60%">유약</span><span style="left:80%">재벌</span><span style="right:0">완성</span></div>
+    <button class="donesave" data-save>이 그릇 저장</button>
+  </div>
+</section>
+
+<div id="doc"><section class="paper old" id="old">
+  <h2>옛 그릇에서<br>선을 배웁니다</h2>
+  <p class="lede">수업 첫 시간에 같이 보는 그릇들입니다. 저희 작품이 아니라 <b>클리블랜드 미술관 소장품 사진</b>이에요. 마음에 드는 선이 있으면 물레로 가져가 보세요.</p>
+  <div class="shelf">
+    <figure class="piece p1"><div class="ph"><img src="images/moonjar.jpg" alt="조선 백자 달항아리" loading="lazy"></div>
+      <figcaption><span><b>백자 달항아리</b><small>조선 1700년대 · 위아래를 따로 빚어 붙인 둥근 선</small></span><button data-take="moon">이 선 가져가기</button></figcaption></figure>
+    <figure class="piece p2"><div class="ph"><img src="images/bottle.jpg" alt="물고기 무늬 분청 병" loading="lazy"></div>
+      <figcaption><span><b>물고기 무늬 분청 병</b><small>조선 1400~1500년대</small></span><button data-take="bottle">이 선 가져가기</button></figcaption></figure>
+    <figure class="piece p3"><div class="ph"><img src="images/bowl.jpg" alt="조선 찻사발" loading="lazy"></div>
+      <figcaption><span><b>찻사발</b><small>조선 1700년대</small></span><button data-take="bowl">이 선 가져가기</button></figcaption></figure>
+    <figure class="piece p4"><div class="ph"><img src="images/jar-blue.jpg" alt="새와 꽃 무늬 청화백자 항아리" loading="lazy"></div>
+      <figcaption><span><b>청화백자 새·꽃 항아리</b><small>조선 1700년대</small></span><button data-take="jar">이 선 가져가기</button></figcaption></figure>
+  </div>
+</section>
+
+<section class="paper price" id="price">
+  <h2>수업과 가격</h2>
+  <div class="ledger">
+    <div class="row"><em>1회</em><h3>처음 물레</h3><p>2시간 · 흙 2kg · 그릇 1점 굽기 포함 · 한 타임 4명까지</p><strong>55,000원</strong></div>
+    <div class="row"><em>4주</em><h3>밥그릇에서 병까지</h3><p>주 1회 2시간 · 흙 8kg · 유약 4종 · 4점 굽기 포함</p><strong>220,000원</strong></div>
+    <div class="row"><em>가마</em><h3>가마만 맡기기</h3><p>집에서 만든 기물의 초벌·재벌. 지금 화면에서 빚은 그릇이라면 약 <b id="fireFee"></b>원</p><strong>kg당 12,000원</strong></div>
+  </div>
+  <p class="note">예시 가격입니다. 완성품은 3~4주 뒤 방문해서 받거나 택배(착불)로 보냅니다. 매주 월요일은 쉽니다.</p>
+</section>
+
+<section class="paper reserve" id="reserve">
+  <div>
+    <h2>자리를<br>잡아 둘게요</h2>
+    <p class="lede">날짜를 고르면 <span class="pc-only">오른쪽</span><span class="mo-only">아래</span> 작업 전표가 채워집니다. 빚어 본 모양도 같이 적혀요.</p>
+    <fieldset><legend>수업</legend><div class="chips" id="cls"></div></fieldset>
+    <fieldset><legend>날짜</legend><div class="chips" id="days"></div></fieldset>
+    <fieldset><legend>시간</legend><div class="chips" id="times"></div></fieldset>
+    <fieldset><legend>인원</legend><div class="count"><button id="minus" aria-label="한 명 빼기">−</button><output id="people">1명</output><button id="plus" aria-label="한 명 더하기">+</button></div></fieldset>
+  </div>
+  <div class="slip">
+    <h3>작업 전표<span>공방 1250 · 예시</span></h3>
+    <svg id="drawing" viewBox="0 0 320 210" role="img" aria-label="빚은 그릇의 도면"></svg>
+    <p class="redo"><button data-again>↑ 모양 고치러 가기</button></p>
+    <dl>
+      <dt>수업</dt><dd id="sCls"></dd>
+      <dt>일시</dt><dd id="sWhen"></dd>
+      <dt>인원·금액</dt><dd id="sSum"></dd>
+      <dt>만들 모양</dt><dd id="sShape"></dd>
+    </dl>
+    <div class="send"><a id="sms" href="sms:010-0000-0000">문자로 예약 문의</a><button id="copy">내용 복사</button></div>
+    <p class="fine" id="copied">예시 화면이라 실제 예약은 되지 않습니다.</p>
+  </div>
+</section>
+</main>
+
+<dialog id="shelf" aria-labelledby="shelfT">
+  <div class="dlg">
+    <div class="dlg-pic">
+      <img id="cardImg" alt="지금 물레 위에 있는 그릇을 구운 모습과 치수가 담긴 그림">
+      <p id="cardNote"></p>
+    </div>
+    <div class="dlg-side">
+      <div class="dlg-h"><h3 id="shelfT">내 선반</h3><button id="closeShelf">닫기</button></div>
+      <p id="saveMsg" role="status"></p>
+      <div class="dlg-acts"><a id="dl" download="공방1250-그릇.png">그림 파일로 받기</a><button id="cp">그림 복사</button><button id="keep" hidden>선반에 올리기</button></div>
+      <p class="fine" id="dlNote"></p>
+      <h4>저장해 둔 그릇<span id="shelfCnt"></span></h4>
+      <p class="fine" id="cmpHint" hidden></p>
+      <div id="cmp" hidden><div id="cmpGrid"></div><p id="cmpNote" role="status"></p></div>
+      <ul id="shelfList"></ul>
+      <p class="fine">선반은 이 기기의 이 브라우저에만 남고, 어디로도 보내지 않습니다. 방문 기록을 지우면 함께 지워지니 남기고 싶은 그릇은 그림 파일로 받아 두세요.</p>
+    </div>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<footer>
+  <p class="mark">공방<i style="font-style:normal;font-weight:200">1250</i></p>
+  <p>실제로 있는 가게가 아닌 <b>예시 홈페이지</b>입니다. 상호·번호·주소·가격은 모두 지어낸 것입니다.<br>서울 ○○구 ○○길 12, 1층 · 010-0000-0000 · 화–일 11:00–20:00</p>
+  <p>도자기 사진: The Cleveland Museum of Art, Open Access (CC0)<br>글꼴: Hahmlet, Pretendard (SIL OFL 1.1) · 3D 물레와 가마: 직접 작성한 WebGL, 외부 라이브러리 없음</p>
+  <button class="tofirst" type="button">처음으로</button>
+</footer></div>
+
+<script defer src="js/assets.js"></script>
+<script defer src="js/fx.js"></script>
+<script defer src="js/pot.js"></script>
+<script defer src="js/scenes.js"></script>
+<script defer src="js/sound.js"></script>
+</body>
+</html>

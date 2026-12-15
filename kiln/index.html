@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>공방 1250 — 가마 속으로 (예시 홈페이지)</title>
+<meta name="description" content="스크롤하면 눈밭의 가마 안으로 들어가는 도자 공방 예시 홈페이지.">
+<meta name="theme-color" content="#0b1230">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b1230'/%3E%3Cpath d='M9 26V16a7 7 0 0 1 14 0v10z' fill='%23ff8a3c'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"Hahm";src:url(fonts/hahmlet.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Pret";src:url(fonts/pretendard.woff2) format("woff2");font-weight:45 920;font-display:swap}
+:root{--warm:0;--serif:"Hahm","Nanum Myeongjo",serif;--sans:"Pret",system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color-scheme:dark}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:#0b1230;color:#eef2fb;font-family:var(--sans)}
+body{overflow-x:hidden;-webkit-text-size-adjust:100%}
+#gl{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;display:block;opacity:0;transition:opacity .6s;touch-action:pan-y}
+.ready #gl{opacity:1}.fading #gl{opacity:.05;transition:opacity .3s}
+.dusk{position:fixed;inset:0;z-index:-1;background:linear-gradient(#0b1230,#2a3c72 52%,#3b4f86 60%,#1a2444)}
+.veil,#flash{position:fixed;left:0;top:0;width:100%;height:100lvh;pointer-events:none}
+.veil{background:radial-gradient(ellipse 70% 60% at 0% 100%,rgba(10,4,2,calc(var(--warm) * .6)),transparent),radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(3,5,14,.5)),linear-gradient(transparent 56%,rgba(5,6,14,.62))}
+#flash{background:radial-gradient(ellipse at 50% 55%,#ffb066,#ff6a1f 45%,transparent 80%);opacity:0;mix-blend-mode:screen}
+#spacer{height:600vh;height:600lvh}
+.copy{position:fixed;left:max(24px,6vw);bottom:calc(max(36px,8vh) + env(safe-area-inset-bottom));max-width:min(640px,calc(100vw - 48px));word-break:keep-all;text-shadow:0 1px 18px rgba(3,5,14,.85),0 0 4px rgba(3,5,14,.6);color:color-mix(in srgb,#fff1dc calc(var(--warm) * 100%),#eef2fb);opacity:0;visibility:hidden}
+.eyebrow{font-size:13px;letter-spacing:.14em;opacity:.82;margin-bottom:14px}
+h1,h2,.line{font-family:var(--serif);font-weight:500;line-height:1.32}
+h1{font-size:clamp(30px,5.4vw,64px)}
+h2{font-size:clamp(26px,3.6vw,44px)}
+.line{font-size:clamp(21px,2.6vw,32px)}
+.sub{margin-top:14px;font-size:15px;line-height:1.7;opacity:.86}
+.hint::after{content:"";display:inline-block;width:7px;height:7px;margin-left:10px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg) translate(-3px,-3px);animation:nudge 1.8s ease-in-out infinite}
+@keyframes nudge{50%{transform:rotate(45deg) translate(1px,1px)}}
+.num{font-family:var(--serif);font-weight:300;font-size:clamp(54px,8vw,110px);line-height:1;font-variant-numeric:tabular-nums;color:#ffd7a8;margin-bottom:10px}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+button{font:600 15px var(--sans);min-height:46px;padding:0 22px;border-radius:2px;cursor:pointer;border:1px solid rgba(255,241,220,.55);background:rgba(20,6,2,.35);color:#fff1dc}
+button.main{background:#ff8a3c;border-color:#ff8a3c;color:#1f0c02}
+button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.note{margin-top:14px;font-size:12px;line-height:1.6;opacity:.7}
+.gauge{position:fixed;right:max(20px,4vw);bottom:calc(max(36px,8vh) + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none;text-shadow:0 1px 10px #000a}
+#temp{font:400 15px var(--serif);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.track{width:96px;height:1px;background:rgba(255,255,255,.22)}#bar{display:block;height:1px;background:#ffb77a;transform-origin:left;transform:scaleX(0)}
+#toast{position:fixed;left:50%;top:20px;transform:translate(-50%,-12px);width:max-content;max-width:calc(100vw - 32px);padding:12px 16px;border-radius:4px;background:#160b06f2;border:1px solid #ff8a3c66;color:#fff1dc;font-size:14px;line-height:1.5;word-break:keep-all;opacity:0;pointer-events:none;transition:.25s;z-index:5}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-aspect-ratio:4/5){
+  .gauge{top:calc(18px + env(safe-area-inset-top));bottom:auto}
+  .copy{left:24px;right:24px;bottom:calc(30px + env(safe-area-inset-bottom))}
+}
+.still{display:none}
+#scrim{position:fixed;left:0;top:0;width:100%;height:100lvh;pointer-events:none;opacity:0;background:linear-gradient(90deg,rgba(10,4,2,.74),rgba(10,4,2,.48) 30%,transparent 56%)}
+@media (max-aspect-ratio:4/5){#scrim{background:linear-gradient(to top,rgba(10,4,2,.88),rgba(10,4,2,.60) 34%,transparent 70%)} #toast{top:calc(64px + env(safe-area-inset-top))}}
+.no-webgl #scrim{display:none}
+.no-webgl #gl,.no-webgl #flash,.no-webgl .veil,.no-webgl #spacer,.no-webgl .gauge{display:none}
+.no-webgl .copy{position:static;opacity:1!important;visibility:visible!important;transform:none!important;margin:0 auto;padding:44px 24px;max-width:34em;color:#eef2fb}
+.no-webgl .still{display:block;width:min(100%,640px);margin:0 auto;padding:36px 16px 0}
+.no-webgl body{background:linear-gradient(#0b1230,#2a3c72 24%,#241016 62%,#1a0b06)}
+.no-webgl .dusk,.no-webgl .hint{display:none}
+@media (prefers-reduced-motion:reduce){.hint::after{animation:none} #flash{display:none} html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="dusk"></div>
+<canvas id="gl" aria-label="눈 덮인 가마 안으로 들어가는 3D 장면"></canvas>
+<div class="veil"></div>
+<div id="flash"></div>
+<div id="scrim"></div>
+
+<svg class="still" viewBox="0 0 640 380" role="img" aria-label="눈 덮인 가마와 불빛이 새어 나오는 아궁이 그림">
+  <defs><radialGradient id="f" cx=".5" cy=".75" r=".7"><stop offset="0" stop-color="#ffd28a"/><stop offset=".55" stop-color="#ff7a2a"/><stop offset="1" stop-color="#7a2408"/></radialGradient></defs>
+  <path d="M120 300q0-90 90-96 20-62 105-62t100 50q105-6 105 108z" fill="#5a4336"/>
+  <path d="M128 262q14-52 82-58 20-62 105-62t100 50q72-4 98 62-40-26-70-14-30-40-70-22-40-40-84-8-34-14-52 22-48-6-62 24-22-8-47 6z" fill="#c4d2ea"/>
+  <path d="M184 300v-48a40 40 0 0 1 80 0v48z" fill="url(#f)" stroke="#8a5844" stroke-width="14"/>
+  <path d="M0 304q150-20 320-4t320-6v86H0z" fill="#b9c9e8"/>
+  <ellipse cx="224" cy="318" rx="80" ry="12" fill="#ff7a2a" opacity=".35"/>
+</svg>
+
+<main>
+  <section class="copy" data-in="0" data-out="0.12">
+    <p class="eyebrow">공방 1250 · 예시 시안</p>
+    <h1>눈이 와도,<br>가마는 따뜻합니다</h1>
+    <p class="sub hint">아래로 내리면 가마 안으로 들어갑니다</p>
+    <div class="cta"><button data-jump="end">작품 보기 / 예약</button></div>
+  </section>
+  <section class="copy" data-in="0.185" data-out="0.34">
+    <p class="line">아궁이 앞입니다.<br>조금만 더 가까이.</p>
+  </section>
+  <section class="copy" data-in="0.545" data-out="0.655">
+    <p class="num">1250℃</p>
+    <p class="line">흙이 그릇이 되는 온도.<br>공방 이름은 여기서 왔습니다.</p>
+  </section>
+  <section class="copy" data-in="0.71" data-out="0.81">
+    <p class="line">같은 불에서 나와도<br>같은 그릇은 없습니다.</p>
+    <p class="sub">사발 · 주병 · 달항아리</p>
+  </section>
+  <section class="copy" data-in="0.9" data-out="1">
+    <h2>가마에서 막 나온 그릇을<br>만나 보세요</h2>
+    <div class="cta"><button class="main" data-demo>작품 보기</button><button data-demo>공방 방문 예약</button><button data-jump="top">처음으로</button></div>
+    <p class="note">공방 1250은 시안용 가상의 이름이며, 버튼은 동작 예시입니다.</p>
+  </section>
+</main>
+
+<div class="gauge" aria-hidden="true"><span id="temp">−4℃</span><span class="track"><i id="bar"></i></span></div>
+<div id="spacer"></div>
+<div id="toast" role="status"></div>
+<noscript><style>#gl,#spacer,.gauge,.veil{display:none}.copy{position:static;opacity:1;visibility:visible;padding:40px 24px}</style></noscript>
+<script src="app.js"></script>
+<script>document.querySelectorAll("[data-jump]").forEach(button=>button.addEventListener("click",()=>{const end=button.dataset.jump==="end";window.scrollTo({top:end?document.documentElement.scrollHeight-window.innerHeight:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}));</script>
+</body>
+</html>
